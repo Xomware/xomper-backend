@@ -15,9 +15,6 @@ RESPONSE_HEADERS = {
 # Logging
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 
-# Dynamodb
-DYNAMODB_KMS_ALIAS = os.environ['DYNAMODB_KMS_ALIAS']
-
 # Email Service
 FROM_EMAIL = os.environ.get('FROM_EMAIL', 'noreply@xomper.xomware.com')
 XOMPER_URL = "https://xomper.xomware.com"
