@@ -8,7 +8,7 @@ import boto3
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from lambdas.common.constants import AWS_DEFAULT_REGION, DYNAMODB_KMS_ALIAS
+from lambdas.common.constants import AWS_DEFAULT_REGION
 from lambdas.common.errors import DynamoDBError
 from lambdas.common.logger import get_logger
 
@@ -16,7 +16,6 @@ log = get_logger(__file__)
 
 dynamodb_res = boto3.resource("dynamodb", region_name=AWS_DEFAULT_REGION)
 dynamodb_client = boto3.client("dynamodb", region_name=AWS_DEFAULT_REGION)
-kms_res = boto3.client("kms")
 
 HANDLER = 'dynamo_helpers'
 
@@ -364,12 +363,10 @@ def create_table(
     hash_key: str,
     hash_key_type: str,
 ) -> dict[str, Any]:
-    """Create a DynamoDB table with KMS encryption and streams enabled."""
+    """Create a DynamoDB table with streams enabled."""
     try:
         waiter = dynamodb_client.get_waiter('table_not_exists')
         waiter.wait(TableName=table_name)
-
-        kms_key = kms_res.describe_key(KeyId=DYNAMODB_KMS_ALIAS)
 
         table = dynamodb_client.create_table(
             TableName=table_name,
@@ -378,11 +375,6 @@ def create_table(
             StreamSpecification={
                 'StreamEnabled': True,
                 'StreamViewType': 'NEW_AND_OLD_IMAGES',
-            },
-            SSESpecification={
-                'Enabled': True,
-                'SSEType': 'KMS',
-                'KMSMasterKeyId': kms_key['KeyMetadata']['Arn'],
             },
             BillingMode='PAY_PER_REQUEST',
         )
